@@ -1,0 +1,770 @@
+
+/* =====================================================
+   ACCESS CONTROL
+   Dark editorial SaaS design
+===================================================== */
+
+/* 01 — FOUNDATION
+===================================================== */
+
+:root {
+  font-family: Inter, "Segoe UI", sans-serif;
+  color: #e9eee7;
+  background: #101512;
+  color-scheme: dark;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+
+  --bg: #101512;
+  --surface: #171e19;
+  --surface-raised: #1c251e;
+  --surface-hover: #222d24;
+
+  --text: #e9eee7;
+  --muted: #929e91;
+  --subtle: #647267;
+
+  --border: #2b372e;
+  --border-light: #354238;
+
+  --accent: #c5e879;
+  --accent-hover: #d6f49a;
+  --accent-soft: rgba(197, 232, 121, 0.10);
+
+  --danger: #f18b80;
+  --success: #a7d88b;
+
+  --radius: 10px;
+
+  --shadow:
+    0 20px 60px rgba(0, 0, 0, 0.28);
+}
+
+/* 02 — RESET
+===================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+
+  position: relative;
+  isolation: isolate;
+
+  overflow-x: hidden;
+
+  color: var(--text);
+  background: var(--bg);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+::selection {
+  color: #101512;
+  background: var(--accent);
+}
+
+/* 03 — ANIMATED BACKGROUND
+===================================================== */
+
+/* Moving ambient light */
+
+body::before {
+  content: "";
+
+  position: fixed;
+  inset: -50%;
+
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 18% 25%,
+      rgba(132, 180, 92, 0.15),
+      transparent 34%
+    ),
+    radial-gradient(
+      ellipse at 82% 35%,
+      rgba(67, 127, 105, 0.13),
+      transparent 32%
+    ),
+    radial-gradient(
+      ellipse at 55% 90%,
+      rgba(145, 165, 89, 0.09),
+      transparent 36%
+    );
+
+  filter: blur(65px);
+
+  animation: ambientDrift 26s ease-in-out infinite alternate;
+}
+
+/* Grid texture */
+
+body::after {
+  content: "";
+
+  position: fixed;
+  inset: 0;
+
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    linear-gradient(
+      rgba(185, 208, 174, 0.035) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(185, 208, 174, 0.035) 1px,
+      transparent 1px
+    );
+
+  background-size: 52px 52px;
+
+  opacity: 0.45;
+
+  mask-image:
+    radial-gradient(
+      ellipse at center,
+      black 10%,
+      transparent 85%
+    );
+}
+
+@keyframes ambientDrift {
+  0% {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+
+  35% {
+    transform: translate3d(2%, 3%, 0) scale(1.06);
+  }
+
+  70% {
+    transform: translate3d(-1%, 4%, 0) scale(1.02);
+  }
+
+  100% {
+    transform: translate3d(3%, -2%, 0) scale(1.08);
+  }
+}
+
+/* 04 — ROOT LAYOUT
+===================================================== */
+
+#root {
+  position: relative;
+  z-index: 1;
+
+  min-height: 100vh;
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 42px 22px;
+}
+
+/* General cards */
+
+#root > div {
+  width: 100%;
+  max-width: 440px;
+
+  margin: auto;
+  padding: 38px;
+
+  color: var(--text);
+  background: rgba(23, 30, 25, 0.94);
+
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+
+  box-shadow: var(--shadow);
+
+  animation: pageEnter 0.55s ease both;
+}
+
+/* Dashboard */
+
+#root > div:not(:has(form)):not(:has(table)) {
+  max-width: 570px;
+}
+
+/* Admin */
+
+#root > div:has(table) {
+  max-width: 1080px;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 05 — TYPOGRAPHY
+===================================================== */
+
+h1,
+h2,
+h3 {
+  color: var(--text);
+}
+
+#root > div h1 {
+  margin: 0 0 9px;
+
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 680;
+
+  letter-spacing: -1.1px;
+}
+
+#root > div h2 {
+  margin: 0 0 14px;
+
+  font-size: 19px;
+  font-weight: 600;
+
+  letter-spacing: -0.35px;
+}
+
+#root > div p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+#root > div h1 + p {
+  margin-bottom: 28px;
+}
+
+/* 06 — AUTHENTICATION BRAND MARK
+===================================================== */
+
+#root > div:has(> form)::before {
+  content: "";
+
+  display: block;
+
+  width: 43px;
+  height: 43px;
+
+  margin-bottom: 28px;
+
+  border-radius: 9px;
+
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23101512' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E")
+      center / 22px no-repeat,
+    var(--accent);
+}
+
+/* 07 — FORMS
+===================================================== */
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  width: 100%;
+}
+
+form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+label {
+  color: #c4cec1;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  letter-spacing: 0.2px;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+
+  padding: 13px 14px;
+
+  color: var(--text);
+  background: #111813;
+
+  border: 1px solid var(--border);
+  border-radius: 7px;
+
+  outline: none;
+
+  font-size: 14px;
+
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #657267;
+}
+
+input:hover,
+textarea:hover,
+select:hover {
+  border-color: var(--border-light);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  background: #141d16;
+
+  border-color: #8fac5b;
+
+  box-shadow:
+    0 0 0 3px rgba(197, 232, 121, 0.08);
+}
+
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--text);
+
+  box-shadow: 0 0 0 100px #111813 inset;
+}
+
+#root > div br {
+  display: none;
+}
+
+/* 08 — BUTTONS
+===================================================== */
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  width: 100%;
+  min-height: 44px;
+
+  padding: 12px 17px;
+
+  color: #152015;
+  background: var(--accent);
+
+  border: 1px solid var(--accent);
+  border-radius: 7px;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+button:hover:not(:disabled) {
+  color: #152015;
+  background: var(--accent-hover);
+
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 5px 18px rgba(197, 232, 121, 0.12);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Secondary buttons */
+
+#root > div:has(> form) > button,
+#root > div:not(:has(form)):not(:has(table)) > button {
+  color: #d4ddd2;
+
+  background: #202a22;
+
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+#root > div:has(> form) > button:hover,
+#root > div:not(:has(form)):not(:has(table)) > button:hover {
+  color: var(--accent);
+
+  background: #263329;
+  border-color: #53664b;
+
+  box-shadow: none;
+}
+
+/* Google logo */
+
+#root > div:has(> form) > button::before {
+  content: "";
+
+  width: 17px;
+  height: 17px;
+
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath fill='%234285F4' d='M17.64 9.2045c0-.6381-.0573-1.2518-.1636-1.8409H9v3.4814h4.8436c-.2086 1.125-.8427 2.0782-1.7959 2.7164v2.2581h2.9087c1.7018-1.5668 2.6836-3.874 2.6836-6.615z'/%3E%3Cpath fill='%2334A853' d='M9 18c2.43 0 4.4673-.806 5.9564-2.1805l-2.9087-2.2581c-.8059.54-1.8368.859-3.0477.859-2.344 0-4.3282-1.5831-5.036-3.7104H.9574v2.3318C2.438 15.983 5.4818 18 9 18z'/%3E%3Cpath fill='%23FBBC05' d='M3.964 10.71c-.18-.54-.2822-1.1168-.2822-1.71s.1023-1.17.2823-1.71V4.9582H.9573A8.9965 8.9965 0 0 0 0 9c0 1.4523.3477 2.8268.9573 4.0418L3.964 10.71z'/%3E%3Cpath fill='%23EA4335' d='M9 3.5795c1.3214 0 2.5074.454 3.4405 1.346l2.5813-2.5814C13.4632.8918 11.426 0 9 0 5.4818 0 2.438 2.0168.9573 4.9582L3.964 7.29C4.6718 5.1627 6.656 3.5795 9 3.5795z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+form + br + button {
+  margin-top: 18px;
+}
+
+/* 09 — AUTH FOOTER
+===================================================== */
+
+#root > div:has(> form) > p:last-child {
+  margin-top: 25px;
+  margin-bottom: 0;
+
+  color: var(--muted);
+
+  text-align: center;
+  font-size: 13px;
+}
+
+a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+/* 10 — DASHBOARD
+===================================================== */
+
+#root > div:not(:has(form)):not(:has(table)) > h1 {
+  margin-bottom: 12px;
+
+  color: var(--accent);
+
+  font-size: 11px;
+  font-weight: 750;
+
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+#root > div:not(:has(form)):not(:has(table)) > h2 {
+  margin-bottom: 25px;
+
+  font-size: 27px;
+  font-weight: 680;
+
+  letter-spacing: -0.9px;
+  overflow-wrap: anywhere;
+}
+
+#root > div:not(:has(form)):not(:has(table)) > p {
+  padding: 15px 0;
+  margin: 0;
+
+  color: var(--muted);
+
+  border-bottom: 1px solid var(--border);
+
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+#root > div:not(:has(form)):not(:has(table)) > h2 + p {
+  border-top: 1px solid var(--border);
+}
+
+#root > div:not(:has(form)):not(:has(table)) > p:last-of-type {
+  margin-bottom: 25px;
+}
+
+/* Role label */
+
+strong {
+  display: inline-block;
+
+  padding: 4px 9px;
+
+  color: var(--accent);
+  background: var(--accent-soft);
+
+  border: 1px solid rgba(197, 232, 121, 0.18);
+  border-radius: 4px;
+
+  font-size: 10px;
+  font-weight: 750;
+
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+/* Dashboard admin navigation */
+
+#root > div:not(:has(form)):not(:has(table)) > div {
+  margin-bottom: 11px;
+}
+
+#root > div:not(:has(form)):not(:has(table)) > div a {
+  display: block;
+
+  padding: 13px 15px;
+
+  color: #d7e5c9;
+  background: #202b21;
+
+  border: 1px solid #344335;
+  border-radius: 6px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+#root > div:not(:has(form)):not(:has(table)) > div a:hover {
+  background: #29382a;
+  border-color: #738b57;
+}
+
+/* 11 — ADMIN DASHBOARD
+===================================================== */
+
+#root > div:has(table) > h1 {
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+
+#root > div:has(table) > h1 + p {
+  margin-bottom: 28px;
+}
+
+#root > div:has(table) > h2 {
+  margin: 30px 0 16px;
+  font-size: 18px;
+}
+
+/* 12 — TABLE
+===================================================== */
+
+table {
+  width: 100%;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  overflow: hidden;
+
+  background: #151c17;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  font-size: 13px;
+}
+
+th,
+td {
+  padding: 15px 18px;
+
+  text-align: left;
+
+  border: none;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  color: #91a08e;
+  background: #1b241d;
+
+  font-size: 10px;
+  font-weight: 750;
+
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+td {
+  color: #d0d9ce;
+  font-size: 13px;
+}
+
+tbody tr {
+  transition: background 0.2s;
+}
+
+tbody tr:hover {
+  background: #1d281f;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+td:last-child {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+/* 13 — STATUS MESSAGES
+===================================================== */
+
+p[style*="red"] {
+  padding: 11px 13px;
+
+  color: var(--danger) !important;
+  background: rgba(241, 139, 128, 0.08);
+
+  border: 1px solid rgba(241, 139, 128, 0.22);
+  border-radius: 6px;
+
+  font-size: 13px;
+}
+
+p[style*="green"] {
+  padding: 11px 13px;
+
+  color: var(--success) !important;
+  background: rgba(167, 216, 139, 0.08);
+
+  border: 1px solid rgba(167, 216, 139, 0.22);
+  border-radius: 6px;
+
+  font-size: 13px;
+}
+
+/* 14 — LOADING STATE
+===================================================== */
+
+#root > h2 {
+  color: var(--muted);
+
+  font-size: 15px;
+  font-weight: 500;
+
+  animation: loadingPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes loadingPulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* 15 — RESPONSIVE
+===================================================== */
+
+@media (max-width: 768px) {
+  #root {
+    padding: 25px 16px;
+  }
+
+  #root > div:has(table) {
+    padding: 27px 20px;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  th,
+  td {
+    padding: 13px 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  #root {
+    padding: 18px 12px;
+  }
+
+  #root > div {
+    padding: 27px 21px;
+    border-radius: 8px;
+  }
+
+  #root > div h1 {
+    font-size: 25px;
+  }
+
+  #root > div:not(:has(form)):not(:has(table)) > h2 {
+    font-size: 23px;
+  }
+}
+
+/* 16 — ACCESSIBILITY
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
